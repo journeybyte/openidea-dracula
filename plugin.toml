@@ -2,11 +2,12 @@
 # Data only: no wasm, no capabilities, no build step.
 id = "journeybyte.dracula-theme"
 name = "Dracula Theme"
-version = "1.0.0"
+version = "1.0.1"
 description = "Dracula and Dracula Theme Soft ported from the official Dracula VS Code theme. Dark UI, purple/cyan/green syntax, Dracula ANSI palette."
 authors = ["Dracula Theme contributors", "OpenIDEA port"]
+homepage = "https://github.com/journeybyte/openidea-dracula"
 license = "MIT"
-change-notes = "1.0.0 — Initial port: Dracula Theme and Dracula Theme Soft, full UI/editor/ANSI token coverage."
+change-notes = "1.0.1 — Comment legibility rework: three tiers on one hue (prose 4.9:1, documentation 6.0:1, unused/ignored 3.2:1), Soft keeps the violet hue and only drops chroma instead of turning grey, comments stay upright, and disabled text (2.33:1) plus indent guides (1.78:1) are lifted."
 icon = "icons/icon.svg"
 icon-dark = "icons/icon_dark.svg"
 engines.openidea = "^1.2"

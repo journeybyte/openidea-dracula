@@ -26,7 +26,11 @@ upstream/dracula-soft.json ┘                    themes/dracula.scheme.json
 
 ## 映射规则
 
-- `make_palette(colors)` 从 VS Code color key 提取 14 个基础色（背景、面板、前景、注释、紫、粉、青、绿、红、橙、黄）；缺失时用 Dracula 默认值。
+- `make_palette(colors)` 从 VS Code color key 提取 15 个基础色（背景、面板、前景、注释文字、注释原色、紫、粉、青、绿、红、橙、黄）；缺失时用 Dracula 默认值。
+- `text_color(color, role)` 把上游偏暗的注释色映射到可读档位，`COMMENT_TEXT` 按语义分三档（`comment` 普通 4.9 / `doc` 文档 6.0 / `faded` 失效 3.2）：`#6272a4` → `#8f9dd4` / `#9aa6d6` / `#6775ad`，`#7b7f8b` → `#8f97b7` / `#9fa7c6` / `#6f779b`（Soft 同色相、同明度，只降彩度）。
+- `--syn-comment-style` 固定写 `normal`，不跟随上游 `fontStyle`；OpenIDEA 没有 `--syn-doc-comment-style`，无法只给文档注释加斜体。
+- `FAINT`（`#5f6269`）、`INDENT_GUIDE`（`#ffffff2e`）、`INDENT_GUIDE_ACTIVE`（`#ffffff5c`）修正上游过淡的禁用文字与缩进参考线。
+- 边框与控件填充读 `p["comment_dim"]`（上游原色），避免提亮后线条发硬。
 - `ui_tokens(p, colors)` 生成 128 个 `--*` UI token，覆盖背景、边框、文本、状态、VCS、diff、浮层、控件、滚动条与 Islands 契约。
 - `scheme_tokens(p, colors, token_colors)` 生成 147 个编辑器 token，覆盖语法、Python/PHP 细分、括号彩虹色、编辑器行为与 ANSI 终端色。
 - `c(key, fallback)` 统一处理上游 color 缺失：取 `colors[key]` 并转小写，否则回退到调色板色或预设值。

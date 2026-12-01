@@ -46,6 +46,27 @@ English: [README.md](README.md)
 - VS Code 的 8 位带透明度色值（如 `#8be9fd50`）保留为 CSS 兼容的 8 位十六进制。
 - 没有 VS Code 对应项的 token 从 Dracula 调色板推导：强调色紫 `#bd93f9`，链接青 `#8be9fd`，错误红 `#ff5555`，警告橙 `#ffb86c`，成功/新增绿 `#50fa7b`，忽略/注释 `#6272a4`。
 
+### 注释可读性
+
+注释是代码里最长的连续文本，上游只给一个扁平色阶（`#6272a4` = 3.03:1，Soft 版 `#7b7f8b` = 3.56:1，Soft 的彩度还被压到 6%），`// TODO` 和五行的文档块看起来一模一样。本移植版按**语义分三级**，全部落在同一色相（228°，是背景所在色系）：
+
+| 层级 | token | Dracula | Soft | 对比度 |
+|---|---|---|---|---|
+| 普通注释 | `--syn-comment`、`--fg-line-number`、`--fg-gutter`、`--fg-secondary/-muted/-subtle`、`--fg-fold-placeholder/-marker` | `#8f9dd4` | `#8f97b7` | 5.39 / **4.94** |
+| 文档注释 | `--syn-doc-comment`、`--syn-doc-markup`、`--syn-docstring` | `#9aa6d6` | `#9fa7c6` | 5.97 / **5.98** |
+| 失效内容 | `--fg-unused`、`--fg-deprecated`、`--vcs-ignored` | `#6775ad` | `#6f779b` | 3.20 / **3.25** |
+| 文档标签（强调） | `--syn-doc-comment-tag` | 上游粉 | 上游粉 | 高亮，不再压低 |
+| 禁用文字 | `--fg-faint` | `#5f6269` | `#5f6269` | 1.56 → **2.33** |
+| 缩进参考线 | `--border-indent-guide` / `-active` | `#ffffff2e` / `#ffffff5c` | 同左 | 1.37 → **1.78 / 3.18** |
+
+**Soft 的定位**：与正式版同色相、同明度，只把彩度从 **42% 降到 26%**——柔和来自降饱和，而不是像上游那样把注释变成中性灰。
+
+**注释放式固定为 `normal`**，不跟随上游、不使用斜体。斜体虽是 One Dark / Nord 的主流做法，但 OpenIDEA 的 `--syn-comment-style` 是全局开关（没有 `--syn-doc-comment-style`），一开就作用于所有注释，无法只给文档注释加，因此不做。
+
+边框（`--border-strong`、`--border-window`、`--border-tooltip`、`--border-button`、`--border-checkbox`、`--border-toggle`）、控件填充（`--bg-counter`、`--bg-toggle-knob`、`--control-off`）和终端 `ansiBrightBlack` 仍用上游原色（`comment_dim`），避免界面线条变硬。
+
+映射表在 `tools/generate.py` 的 `COMMENT_TEXT`，形如 `{"#7b7f8b": {"comment": "#8f97b7", "doc": "#9fa7c6", "faded": "#6f779b"}}`，三个档位可独立调整。
+
 ## 重新生成主题文件
 
 `upstream/*.json` 来自 Open VSX 上的 `dracula-theme.theme-dracula` 2.25.1，未做修改。替换为更新版本的上游文件后执行：

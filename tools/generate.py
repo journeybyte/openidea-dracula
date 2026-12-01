@@ -17,6 +17,43 @@ def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# Comment typography, tuned for this port rather than copied from upstream.
+#
+# Upstream ships a single flat comment tone: 3.0:1 (dracula) and 3.6:1 (soft) on
+# #282a36, with the soft variant collapsing to a 6% chroma grey. One flat tone is
+# the real problem — a `// TODO` beside a five-line doc block is not the same kind
+# of text, yet both read alike.
+#
+# So comments are graded in three steps on one hue (228°, the family the
+# background sits in), and the soft variant keeps that hue instead of going grey:
+#
+#   comment  4.9-5.4:1   prose comments, line numbers, muted UI text
+#   doc      6.0:1       `/** */`, docstrings, doc markup — actually read
+#   faded    3.2:1       unused symbols, ignored files — keeps the "not in play"
+#                        signal without vanishing
+#
+# Soft drops chroma (42% -> 26%) but keeps the hue, so it reads calm without
+# turning into the muddy grey the upstream variant uses.
+COMMENT_TEXT = {
+    "#6272a4": {"comment": "#8f9dd4", "doc": "#9aa6d6", "faded": "#6775ad"},   # 5.39 / 5.97 / 3.20
+    "#7b7f8b": {"comment": "#8f97b7", "doc": "#9fa7c6", "faded": "#6f779b"},   # 4.94 / 5.98 / 3.25
+}
+
+# Label.disabledForeground: the upstream #44475a is 1.56:1, low enough to read as
+# a rendering bug rather than a disabled state.
+FAINT = "#5f6269"  # 2.33:1
+
+# editorIndentGuide: 10% white is 1.37:1 and disappears on dark panels.
+INDENT_GUIDE = "#ffffff2e"        # 18% -> 1.78:1
+INDENT_GUIDE_ACTIVE = "#ffffff5c"  # 36% -> 3.18:1
+
+
+def text_color(color: str, role: str = "comment") -> str:
+    """Restore a readable, cool-toned comment colour for the given role."""
+    mapped = COMMENT_TEXT.get(color.lower())
+    return mapped[role] if mapped else color
+
+
 def with_alpha(color: str, alpha: str) -> str:
     if color.startswith("#") and len(color) == 7:
         return color + alpha
@@ -29,6 +66,8 @@ def make_palette(colors: dict) -> dict:
     def c(key: str, fallback: str) -> str:
         return colors.get(key, fallback).lower()
 
+    raw_comment = c("activityBar.inactiveForeground", "#6272a4")
+
     return {
         "bg": c("editor.background", "#282a36"),
         "panel": c("sideBar.background", "#21222c"),
@@ -36,7 +75,11 @@ def make_palette(colors: dict) -> dict:
         "dark": c("dropdown.border", "#191a21"),
         "selection": c("list.activeSelectionBackground", "#44475a"),
         "fg": c("foreground", "#f8f8f2"),
-        "comment": c("activityBar.inactiveForeground", "#6272a4"),
+        "comment": text_color(raw_comment),
+        "comment_doc": text_color(raw_comment, "doc"),
+        "comment_faded": text_color(raw_comment, "faded"),
+        "comment_dim": raw_comment,
+        "faint": FAINT,
         "purple": c("editorGroup.border", "#bd93f9"),
         "pink": c("activityBarBadge.background", "#ff79c6"),
         "cyan": c("editorLink.activeForeground", "#8be9fd"),
@@ -67,9 +110,9 @@ def ui_tokens(p: dict, colors: dict) -> dict:
         # Lines
         "--border": p["selection"],
         "--border-popup": p["dark"],
-        "--border-strong": p["comment"],
-        "--border-window": p["comment"],
-        "--control-off": p["comment"],
+        "--border-strong": p["comment_dim"],
+        "--border-window": p["comment_dim"],
+        "--control-off": p["comment_dim"],
         # Text
         "--fg-strong": p["fg"],
         "--fg-emphasis": p["fg"],
@@ -77,8 +120,8 @@ def ui_tokens(p: dict, colors: dict) -> dict:
         "--fg-secondary": p["comment"],
         "--fg-muted": p["comment"],
         "--fg-subtle": p["comment"],
-        "--fg-faint": p["selection"],
-        "--fg-gutter": c("editorLineNumber.foreground", p["comment"]),
+        "--fg-faint": p["faint"],
+        "--fg-gutter": text_color(c("editorLineNumber.foreground", p["comment"])),
         "--fg-icon": p["fg"],
         # Accent
         "--accent": p["purple"],
@@ -98,7 +141,7 @@ def ui_tokens(p: dict, colors: dict) -> dict:
         "--vcs-added": c("gitDecoration.untrackedResourceForeground", p["green"]),
         "--vcs-deleted": c("gitDecoration.deletedResourceForeground", p["red"]),
         "--vcs-untracked": c("gitDecoration.untrackedResourceForeground", p["green"]),
-        "--vcs-ignored": c("gitDecoration.ignoredResourceForeground", p["comment"]),
+        "--vcs-ignored": text_color(c("gitDecoration.ignoredResourceForeground", p["comment"]), "faded"),
         "--vcs-conflict": c("gitDecoration.conflictingResourceForeground", p["orange"]),
         "--gutter-modified": c("editorGutter.modifiedBackground", with_alpha(p["cyan"], "80")),
         "--gutter-added": c("editorGutter.addedBackground", with_alpha(p["green"], "80")),
@@ -127,7 +170,7 @@ def ui_tokens(p: dict, colors: dict) -> dict:
         "--shadow-stripe-tooltip": "var(--shadow-tooltip)",
         "--bg-tooltip": c("editorHoverWidget.background", p["bg"]),
         "--fg-tooltip": p["fg"],
-        "--border-tooltip": c("editorHoverWidget.border", p["comment"]),
+        "--border-tooltip": c("editorHoverWidget.border", p["comment_dim"]),
         "--bg-control": p["activity"],
         "--bg-control-hover": p["selection"],
         "--bg-active": p["selection"],
@@ -160,17 +203,17 @@ def ui_tokens(p: dict, colors: dict) -> dict:
         "--bg-button-primary-hover": "var(--accent-hover)",
         "--fg-button-primary": p["bg"],
         "--bg-button": "transparent",
-        "--border-button": p["comment"],
+        "--border-button": p["comment_dim"],
         "--bg-field": c("input.background", p["bg"]),
         "--bg-checkbox": c("settings.checkboxBackground", p["panel"]),
-        "--border-checkbox": p["comment"],
+        "--border-checkbox": p["comment_dim"],
         "--bg-toggle-on": p["green"],
         "--fg-toggle-on": p["bg"],
         "--bg-toggle-off": p["bg"],
-        "--fg-toggle-off": p["comment"],
-        "--border-toggle": p["comment"],
-        "--bg-toggle-knob": p["comment"],
-        "--focus-ring-soft": c("focusBorder", p["comment"]),
+        "--fg-toggle-off": p["comment_dim"],
+        "--border-toggle": p["comment_dim"],
+        "--bg-toggle-knob": p["comment_dim"],
+        "--focus-ring-soft": c("focusBorder", p["comment_dim"]),
         "--scrollbar-thumb": "#ffffff33",
         "--scrollbar-thumb-hover": "#ffffff59",
         "--bg-search-match": with_alpha(p["orange"], "60"),
@@ -187,7 +230,7 @@ def ui_tokens(p: dict, colors: dict) -> dict:
         "--border-feedback-warning": p["orange"],
         "--bg-feedback-success": with_alpha(p["green"], "20"),
         "--border-feedback-success": p["green"],
-        "--bg-counter": p["comment"],
+        "--bg-counter": p["comment_dim"],
         "--fg-counter": p["bg"],
         "--bg-progress-track": p["selection"],
     }
@@ -233,15 +276,15 @@ def scheme_tokens(p: dict, colors: dict, token_colors: list) -> dict:
         "--syn-function": scope_color(["entity.name.function"], p["green"]),
         "--syn-function-call": scope_color(["meta.function-call"], p["green"]),
         "--syn-shell-command": p["yellow"],
-        "--syn-comment": scope_color(["comment"], p["comment"]),
-        "--syn-comment-style": scope_style(["comment"], "normal"),
-        "--syn-doc-comment": scope_color(["comment.block.documentation"], p["comment"]),
+        "--syn-comment": text_color(scope_color(["comment"], p["comment"])),
+        "--syn-comment-style": "normal",
+        "--syn-doc-comment": text_color(scope_color(["comment.block.documentation"], p["comment_dim"]), "doc"),
         "--syn-doc-comment-tag": scope_color(["comment.block.documentation keyword"], p["pink"]),
         "--syn-doc-comment-tag-effect": "none",
         "--syn-doc-comment-tag-value": p["orange"],
-        "--syn-doc-markup": p["comment"],
+        "--syn-doc-markup": p["comment_doc"],
         "--syn-doc-markup-bg": "transparent",
-        "--syn-docstring": scope_color(["string.quoted.docstring.multi"], p["comment"]),
+        "--syn-docstring": text_color(scope_color(["string.quoted.docstring.multi"], p["comment"]), "doc"),
         "--syn-annotation": p["pink"],
         "--syn-decorator": scope_color(["meta.decorator"], p["green"]),
         "--syn-number": scope_color(["constant.numeric"], p["purple"]),
@@ -304,11 +347,11 @@ def scheme_tokens(p: dict, colors: dict, token_colors: list) -> dict:
         # Editor
         "--fg-editor": c("editor.foreground", p["fg"]),
         "--caret": c("editorCursor.foreground", p["fg"]),
-        "--fg-line-number": c("editorLineNumber.foreground", p["comment"]),
+        "--fg-line-number": text_color(c("editorLineNumber.foreground", p["comment"])),
         "--fg-line-number-current": c("editorLineNumber.activeForeground", p["fg"]),
         "--border-gutter": p["dark"],
-        "--border-indent-guide": "#ffffff1a",
-        "--border-indent-guide-active": "#ffffff45",
+        "--border-indent-guide": INDENT_GUIDE,
+        "--border-indent-guide-active": INDENT_GUIDE_ACTIVE,
         "--border-right-margin": "#ffffff1a",
         "--bg-editor-selection": c("editor.selectionBackground", p["selection"]),
         "--bg-editor-selection-inactive": c("editor.selectionHighlightBackground", p["selection"]),
@@ -323,8 +366,8 @@ def scheme_tokens(p: dict, colors: dict, token_colors: list) -> dict:
         "--fg-fold-placeholder": p["comment"],
         "--fg-fold-marker": p["comment"],
         "--fg-whitespace": "#ffffff1a",
-        "--fg-unused": p["comment"],
-        "--fg-deprecated": p["comment"],
+        "--fg-unused": p["comment_faded"],
+        "--fg-deprecated": p["comment_faded"],
         "--bg-identifier-under-caret": c("editor.wordHighlightBackground", with_alpha(p["cyan"], "50")),
         "--bg-identifier-under-caret-write": c("editor.wordHighlightStrongBackground", with_alpha(p["green"], "50")),
         "--fg-identifier-under-caret": "inherit",
