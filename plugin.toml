@@ -1,6 +1,6 @@
 # OpenIDEA theme plugin: Dracula (ported from Dracula for VS Code, MIT).
 # Data only: no wasm, no capabilities, no build step.
-id = "dracula.openidea-theme"
+id = "journeybyte.dracula-theme"
 name = "Dracula Theme"
 version = "1.0.0"
 description = "Dracula and Dracula Theme Soft ported from the official Dracula VS Code theme. Dark UI, purple/cyan/green syntax, Dracula ANSI palette."

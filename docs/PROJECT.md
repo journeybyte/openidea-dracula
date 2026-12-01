@@ -9,7 +9,7 @@ OpenIDEA 的 Dracula 主题插件，提供 `Dracula Theme` 和 `Dracula Theme So
 | 项 | 现状 |
 |---|---|
 | 宿主 | OpenIDEA，`engines.openidea = "^1.2"` |
-| 插件元数据 | `plugin.toml`，ID `dracula.openidea-theme`，版本 `1.0.0` |
+| 插件元数据 | `plugin.toml`，ID `journeybyte.dracula-theme`，版本 `1.0.0` |
 | 上游主题 | Open VSX `dracula-theme.theme-dracula` 2.25.1（MIT）的 VS Code 主题 JSON |
 | 生成脚本 | Python 3（`json`、`pathlib` 标准库），入口 `tools/generate.py` |
 | 依赖与包管理 | 无第三方依赖，无 `package.json` / lockfile |
@@ -57,7 +57,7 @@ UI 主题 JSON 含 `id`、`name`、`kind: "dark"` 与 `tokens`；编辑器方案
 
 - 安装：**Settings › Plugins** → 齿轮 → **Install Plugin from Disk…** 选择仓库根目录；或 **Install Plugin from Package File…** 选择 `plugin.toml` / zip。
 - 应用：在插件列表选择主题并点 **Apply**；**Use Default Theme** 恢复内置主题。
-- 开发：把仓库放到 `<project>/.openidea/plugins/dracula.openidea-theme/`，修改后点 **Reload Plugins**，无需重新安装或构建。
+- 开发：把仓库放到 `<project>/.openidea/plugins/journeybyte.dracula-theme/`，修改后点 **Reload Plugins**，无需重新安装或构建。
 - 生成：替换 `upstream/*.json` 后运行 `python tools/generate.py`，脚本会重写 `themes/` 下 4 个文件。
 
 ## 维护边界

@@ -28,14 +28,14 @@ English: [README.md](README.md)
 安装后的文件位于：
 
 ```
-%APPDATA%\ai.l0ng.openidea\plugins\dracula.openidea-theme\1.0.0\
+%APPDATA%\ai.l0ng.openidea\plugins\journeybyte.dracula-theme\1.0.0\
 ```
 
 无需执行 `openidea-plugin build`——插件包就是这个文件夹本身。
 
 ## 开发调试（免安装）
 
-把插件文件夹放到任意项目的 `.openidea/plugins/dracula.openidea-theme/`，它会作为开发插件加载；修改后点 **Reload Plugins** 即可热更新，无需重装。
+把插件文件夹放到任意项目的 `.openidea/plugins/journeybyte.dracula-theme/`，它会作为开发插件加载；修改后点 **Reload Plugins** 即可热更新，无需重装。
 
 ## 配色映射
 

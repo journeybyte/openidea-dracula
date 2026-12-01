@@ -40,7 +40,7 @@
 ## 技术栈概览
 
 - 项目类型：OpenIDEA 主题插件，仅提供配色数据；`plugin.toml` 声明为 `themes` 类别。
-- 插件标识：`dracula.openidea-theme`，当前版本 `1.0.0`，宿主要求 `engines.openidea = "^1.2"`。
+- 插件标识：`journeybyte.dracula-theme`，当前版本 `1.0.0`，宿主要求 `engines.openidea = "^1.2"`。
 - 主题来源：`upstream/dracula.json` 与 `upstream/dracula-soft.json`，取自 Open VSX `dracula-theme.theme-dracula` 2.25.1（MIT）。
 - 生成工具：Python 3 标准库脚本 `tools/generate.py`（只用 `json`、`pathlib`）；无第三方依赖、无包管理器、无构建步骤。
 - 生成入口固定处理 `dracula` 与 `dracula-soft` 两个变体，不接受命令行参数，输出目录由脚本自身位置推导。
@@ -59,7 +59,7 @@
 
 - 生成/刷新全部主题文件：`python tools/generate.py`（在仓库根目录执行；脚本相对自身定位 `upstream/` 与 `themes/`）。
 - 构建：`openidea-plugin build` 不需要；修改后通过 IDE 的 **Reload Plugins** 生效。
-- 本地开发加载：把仓库放到 `<project>/.openidea/plugins/dracula.openidea-theme/`，修改后点 **Reload Plugins**。
+- 本地开发加载：把仓库放到 `<project>/.openidea/plugins/journeybyte.dracula-theme/`，修改后点 **Reload Plugins**。
 - IDE 安装入口：**Settings › Plugins** → 齿轮 → **Install Plugin from Disk…** 选择仓库根目录；或 **Install Plugin from Package File…** 选择 `plugin.toml` / 打包 zip。
 
 ## 测试方式

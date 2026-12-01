@@ -18,7 +18,7 @@ Both are `dark` themes and set every themeable OpenIDEA token (UI, editor, synta
 1. **Settings › Plugins** → gear menu → **Install Plugin from Disk…**, select this folder.
    Alternative: **Install Plugin from Package File…** → select `plugin.toml` or a zip of this folder.
 2. In **Settings › Plugins**, select **Dracula Theme** and press **Apply**. Use **Use Default Theme** to revert.
-3. For development, symlink/copy this folder to `<project>/.openidea/plugins/dracula.openidea-theme/`; edits are picked up via **Reload Plugins**.
+3. For development, symlink/copy this folder to `<project>/.openidea/plugins/journeybyte.dracula-theme/`; edits are picked up via **Reload Plugins**.
 
 No `openidea-plugin build` is needed — the package is the folder.
 
